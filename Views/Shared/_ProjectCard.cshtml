@@ -1,7 +1,8 @@
 ﻿@model Project
 
-<a asp-controller="Home" asp-action="Project" asp-route-id="@Model.ProjectId" class="project-card" style="--h:@Model.Hue">
+<a asp-controller="Home" asp-action="Project" asp-route-id="@Model.ProjectId" class="project-card">
     <div class="project-cover">
+        <span class="project-year-pill">@Model.YearMade</span>
         @if (!string.IsNullOrEmpty(Model.CoverUrl))
         {
             <img src="@Model.CoverUrl" alt="@Model.Title" loading="lazy" />
@@ -14,6 +15,9 @@
     <div class="project-body">
         <h3 class="project-title">@Model.Title</h3>
         <p class="project-summary">@Model.Summary</p>
-        <span class="project-year">@Model.YearMade</span>
+        <div class="project-footer-line">
+            <span>@Model.ImageCount @(Model.ImageCount == 1 ? "SCREEN" : "SCREENS")</span>
+            <span>INSPECT &rarr;</span>
+        </div>
     </div>
 </a>

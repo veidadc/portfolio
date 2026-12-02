@@ -3,51 +3,87 @@
     ViewData["Title"] = "Home";
 }
 
-<section class="intro">
-    <p class="kicker">Portfolio</p>
-    <h1>The courses I've taken, and what I built in them.</h1>
-    <p class="intro-lead">@Model.Courses.Count courses and @Model.Courses.Sum(c => c.ProjectCount) projects, with the screens, videos and code behind each one.</p>
-    <form asp-controller="Home" asp-action="Index" method="get" class="intro-search">
-        <input name="q" value="@Model.Query" class="form-control" placeholder="Search projects, tools or course codes" aria-label="Search" />
-        <button class="btn btn-accent" type="submit">Search</button>
-    </form>
+<section class="hero-band">
+    <div class="container hero-grid">
+        <div>
+            <span class="hero-kicker">Academic Archive // SY 2026-2027</span>
+            <h1 class="hero-title">Selected works &amp; <em>course systems.</em></h1>
+            <p class="hero-sub">A curated repository of software systems, graphic design studies, data structures, and research built across five university courses.</p>
+            <form asp-controller="Home" asp-action="Index" method="get" class="hero-search">
+                <input name="q" value="@Model.Query" class="form-control" placeholder="Filter by title, tool, or course code (e.g. DBMWEB1)..." aria-label="Search" />
+                <button class="btn btn-accent" type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="hero-stats">
+            <div class="stat-box">
+                <span class="stat-num">@Model.Courses.Count</span>
+                <span class="stat-label">Courses</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num">@Model.Courses.Sum(c => c.ProjectCount)</span>
+                <span class="stat-label">Projects</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num">@Model.Projects.Sum(p => p.ImageCount)</span>
+                <span class="stat-label">Screens</span>
+            </div>
+        </div>
+    </div>
 </section>
 
-@if (Model.Query != "")
-{
-    <p class="hint">@Model.Projects.Count @(Model.Projects.Count == 1 ? "project matches" : "projects match") "@Model.Query". <a asp-controller="Home" asp-action="Index">Show everything</a></p>
-}
+<nav class="course-nav" aria-label="Jump to course">
+    <div class="container course-nav-inner">
+        <span class="course-nav-label">Jump to:</span>
+        @foreach (var c in Model.Courses)
+        {
+            <a href="#course-@c.Code" class="course-pill">@c.Code</a>
+        }
+    </div>
+</nav>
 
-@foreach (var course in Model.Courses)
-{
-    var projects = Model.Projects.Where(p => p.CourseId == course.CourseId).ToList();
-    if (Model.Query != "" && projects.Count == 0)
+<div class="container pb-5">
+    @if (Model.Query != "")
     {
-        continue;
+        <div class="notice mb-4">
+            Showing <strong>@Model.Projects.Count</strong> @(Model.Projects.Count == 1 ? "project" : "projects") matching "<strong>@Model.Query</strong>".
+            <a asp-controller="Home" asp-action="Index" class="ms-2 text-decoration-underline">Reset filter</a>
+        </div>
     }
 
-    <section class="course-block" style="--h:@course.Hue">
-        <div class="course-block-head">
-            <span class="codebadge">@course.Code</span>
-            <h2>@course.Title</h2>
-        </div>
-        @if (Model.Query == "" && !string.IsNullOrEmpty(course.Description))
+    @foreach (var course in Model.Courses)
+    {
+        var projects = Model.Projects.Where(p => p.CourseId == course.CourseId).ToList();
+        if (Model.Query != "" && projects.Count == 0)
         {
-            <p class="hint">@course.Description</p>
+            continue;
         }
 
-        @if (projects.Count == 0)
-        {
-            <p class="hint">No projects in this course yet.</p>
-        }
-        else
-        {
-            <div class="project-grid">
-                @foreach (var project in projects)
+        <section id="course-@course.Code" class="course-section">
+            <div class="course-header-row">
+                <div>
+                    <span class="course-code-tag">@course.Code @(string.IsNullOrEmpty(course.Term) ? "" : $"• {course.Term}")</span>
+                    <h2>@course.Title</h2>
+                </div>
+                @if (!string.IsNullOrEmpty(course.Description))
                 {
-                    <partial name="_ProjectCard" model="project" />
+                    <p class="course-desc">@course.Description</p>
                 }
             </div>
-        }
-    </section>
-}
+
+            @if (projects.Count == 0)
+            {
+                <div class="empty-course-box">No projects have been published under @course.Code yet.</div>
+            }
+            else
+            {
+                <div class="project-grid">
+                    @foreach (var project in projects)
+                    {
+                        <partial name="_ProjectCard" model="project" />
+                    }
+                </div>
+            }
+        </section>
+    }
+</div>

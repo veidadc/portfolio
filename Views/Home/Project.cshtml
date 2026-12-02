@@ -1,0 +1,84 @@
+﻿@model ProjectPage
+@{
+    var project = Model.Project;
+    ViewData["Title"] = project.Title;
+    var videoId = System.Text.RegularExpressions.Regex.Match(project.VideoUrl ?? "", @"(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})").Groups[1].Value;
+}
+
+<a asp-controller="Home" asp-action="Index" class="back">&larr; BACK TO ALL COURSES</a>
+
+<div class="project-layout">
+    <aside class="project-sidebar">
+        <span class="codebadge">@project.CourseCode</span>
+        <h1>@project.Title</h1>
+        <p class="sidebar-lead">@project.Summary</p>
+
+        <div class="meta-list">
+            <span class="meta-label">Course</span>
+            <p class="fw-semibold mb-3">@project.CourseTitle</p>
+
+            <span class="meta-label">Year Built</span>
+            <p class="fw-semibold mb-3">@project.YearMade</p>
+
+            @if (!string.IsNullOrWhiteSpace(project.Tools))
+            {
+                <span class="meta-label">Stack &amp; Tools</span>
+                <div class="chips">
+                    @foreach (var tool in project.Tools.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        <span class="chip">@tool</span>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (!string.IsNullOrEmpty(project.RepoUrl))
+        {
+            <a href="@project.RepoUrl" class="btn btn-ghost w-100" target="_blank" rel="noopener">View Source on GitHub &nearr;</a>
+        }
+    </aside>
+
+    <div>
+        @if (!string.IsNullOrWhiteSpace(project.Details))
+        {
+            <section class="showcase-card prose">
+                <h2 class="block-title">Overview</h2>
+                @foreach (var paragraph in project.Details.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    <p>@paragraph</p>
+                }
+            </section>
+        }
+
+        @if (videoId != "")
+        {
+            <section class="showcase-card">
+                <h2 class="block-title">Walkthrough Video</h2>
+                <div class="video">
+                    <iframe width="560" height="315" src="https://youtube.com" title="Project demo" allowfullscreen></iframe>
+                </div>
+            </section>
+        }
+
+        @if (Model.Images.Count > 0)
+        {
+            <section class="showcase-card">
+                <h2 class="block-title">Screens &amp; Artifacts (@Model.Images.Count)</h2>
+                <div class="gallery">
+                    @foreach (var image in Model.Images)
+                    {
+                        <figure class="shot">
+                            <a href="@image.ImageUrl" target="_blank" rel="noopener">
+                                <img src="@image.ImageUrl" alt="@(image.Caption ?? project.Title)" loading="lazy" />
+                            </a>
+                            @if (!string.IsNullOrEmpty(image.Caption))
+                            {
+                                <figcaption>@image.Caption</figcaption>
+                            }
+                        </figure>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</div>

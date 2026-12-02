@@ -1,0 +1,39 @@
+﻿@model LoginForm
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<div class="login-split">
+    <div class="login-banner">
+        <div>
+            <span class="hero-kicker">Restricted Access</span>
+            <h1>Portfolio Editor</h1>
+            <p class="opacity-75 mb-0">Manage courses, publish new project builds, and update gallery screenshots.</p>
+        </div>
+        <span class="font-monospace small opacity-50">DB SCHEMA // PORTFOLIO</span>
+    </div>
+
+    <div class="login-form-side">
+        <h2 class="h4 fw-bold mb-1">Authenticate</h2>
+        <p class="hint mb-4">Enter the editor password stored in User Secrets.</p>
+
+        <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <div class="mb-4">
+                <label asp-for="Password" class="form-label">Editor Password</label>
+                <input asp-for="Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-accent">Sign in</button>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-quiet">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
